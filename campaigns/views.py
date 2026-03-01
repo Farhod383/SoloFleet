@@ -36,7 +36,7 @@ def create_campaign(request):
         return JsonResponse({"error": "JSON xato"}, status=400)
 
     name = (body.get("name") or "").strip()
-    recipient_email = (body.get("recipient_email") or "").strip()
+    recipient_email = (body.get("recipient_email") or "").strip()  # "a@x.com" yoki "a@x.com,b@y.com"
 
     if not name or not recipient_email:
         return JsonResponse({"error": "name va recipient_email shart"}, status=400)
@@ -51,6 +51,10 @@ def create_campaign(request):
         "ok": True,
         "campaign": {"id": c.id, "name": c.name, "slug": c.slug}
     }, status=201)
+
+
+def _parse_recipients(s: str) -> list[str]:
+    return [e.strip() for e in (s or "").split(",") if e.strip()]
 
 
 @csrf_exempt
@@ -82,7 +86,6 @@ def submit_driver_data(request):
         message=message,
     )
 
-    # Email matni (oddiy format)
     subject = f"SoloFleet | {campaign.name} | Driver info"
     email_body = (
         f"Kampaniya: {campaign.name}\n"
@@ -92,12 +95,20 @@ def submit_driver_data(request):
         f"Vaqt: {sub.created_at:%Y-%m-%d %H:%M}\n"
     )
 
+    recipients = _parse_recipients(campaign.recipient_email)
+    if not recipients:
+        sub.email_error = "recipient_email bo‘sh"
+        sub.save(update_fields=["email_error"])
+        return JsonResponse({"ok": False, "error": "recipient_email bo‘sh"}, status=400)
+
+    from_email = getattr(settings, "DEFAULT_FROM_EMAIL", None) or getattr(settings, "EMAIL_HOST_USER", None) or "no-reply@solofleet.local"
+
     try:
         msg = EmailMessage(
             subject=subject,
             body=email_body,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            to=[campaign.recipient_email],
+            from_email=from_email,
+            to=recipients,
         )
         msg.send(fail_silently=False)
 
@@ -109,4 +120,7 @@ def submit_driver_data(request):
     except Exception as e:
         sub.email_error = str(e)
         sub.save(update_fields=["email_error"])
-        return JsonResponse({"ok": False, "email_sent": False, "error": "Email yuborilmadi"}, status=500)
+        return JsonResponse(
+            {"ok": False, "email_sent": False, "error": "Email yuborilmadi", "error_detail": str(e)},
+            status=500
+        )
