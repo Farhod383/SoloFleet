@@ -7,12 +7,10 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# SECURITY WARNING: buni productionda yashir (env) + gitga tashlama
 SECRET_KEY = 'django-insecure-2c7m)iyht&8w+r5*wc-9-a2bffc!*h!95w$r(=adntpin3n94n'
 
 DEBUG = True
 
-# Dev uchun
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
 INSTALLED_APPS = [
@@ -28,15 +26,11 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    "corsheaders.middleware.CorsMiddleware",  # eng tepada bo‘lsin
+    "corsheaders.middleware.CorsMiddleware",
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
-
-    # React API uchun CSRF hozircha exempt bo‘lgani uchun ok,
-    # keyin productionda JWT/CSRF token qilamiz
     'django.middleware.csrf.CsrfViewMiddleware',
-
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -47,7 +41,7 @@ ROOT_URLCONF = 'SoloFleet.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],  # hozir ishlatmasang ham mayli
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -76,25 +70,28 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = 'en-us'
-
-# Uzbekistan uchun:
 TIME_ZONE = 'Asia/Tashkent'
 USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
 
-# ---- EMAIL (sen berganingni o‘zgartirmadim) ----
+# MEDIA (logo va boshqa uploadlar uchun)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# EMAIL
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-
 EMAIL_HOST_USER = "yuksalish508@gmail.com"
 EMAIL_HOST_PASSWORD = "atyw rmle bzwi oeos"
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
-# ---- CORS (React) ----
+# CORS
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
 ]
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
